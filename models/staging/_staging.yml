@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: One row per customer. Holds no names or plain emails.
+    columns:
+      - name: customer_id
+        description: Unique id of the customer.
+        data_tests: [unique, not_null]
+      - name: email_hash
+        description: MD5 hash of the trimmed, lowercase email address. Still a sensitive identifier.
+
+  - name: stg_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        description: Unique id of the product.
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Name shown in the shop.
+      - name: category
+        description: Product group.
+      - name: list_price
+        description: List price today, not the price paid.
+
+  - name: stg_orders
+    description: One row per order, without the duplicate, and with a clean status.
+    columns:
+      - name: order_id
+        description: Unique id of the order.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: The customer who placed the order.
+      - name: order_date
+        description: Day the order was placed.
+      - name: status
+        description: completed, shipped, cancelled or returned, trimmed and in lowercase.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, shipped, cancelled, returned]
+
+  - name: stg_order_items
+    description: One row per product in an order.
+    columns:
+      - name: order_item_id
+        description: Unique id of the order line.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: The order this line belongs to.
+      - name: product_id
+        description: The product that was ordered.
+      - name: quantity
+        description: Units of the product on this line.
+      - name: unit_price
+        description: Price paid per unit, after discount.

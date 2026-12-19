@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer. Holds no names or plain emails.
+    columns:
+      - name: customer_id
+        description: Unique id of the customer.
+        data_tests: [unique, not_null]
+      - name: email_hash
+        description: MD5 hash of the trimmed, lowercase email address. Still a sensitive identifier.
+
+  - name: dim_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        description: Unique id of the product.
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Name shown in the shop.
+      - name: category
+        description: Product group.
+      - name: list_price
+        description: List price today, not the price paid.
+
+  - name: fct_orders
+    description: One row per completed or shipped order.
+    columns:
+      - name: order_id
+        description: Unique id of the order.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: The customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_date
+        description: Day the order was placed.
+      - name: revenue
+        description: Order revenue, the sum of the item amounts. Shipping is not included.
+        data_tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per line of a completed or shipped order.
+    columns:
+      - name: order_item_id
+        description: Unique id of the order line.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: The order this line belongs to.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        description: The product that was ordered.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: customer_id
+        description: The customer who placed the order.
+      - name: order_date
+        description: Day the order was placed.
+      - name: quantity
+        description: Units of the product on this line.
+      - name: unit_price
+        description: Price paid per unit, after discount.
+      - name: line_revenue
+        description: Quantity times unit price for this line.
+
+  - name: fct_daily_revenue
+    description: One row per order date with total revenue.
+    columns:
+      - name: order_date
+        description: Day the orders were placed.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        description: Number of completed or shipped orders placed that day.
+      - name: revenue
+        description: Sum of order revenue for that day.

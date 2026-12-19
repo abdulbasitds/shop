@@ -1,0 +1,5 @@
+order_item_id,order_id,product_id,quantity,unit_price
+41,1031,5,2,8.00
+42,1032,4,2,12.00
+43,1033,1,1,35.00
+44,1034,7,1,45.00
